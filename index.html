@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phoenix Promo Studio v4 | Phoenix Force</title>
+    <title>Phoenix Promo Studio v4.1 | Phoenix Force</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,7 @@
         .font-orbitron { font-family: 'Orbitron', sans-serif; }
         .glass { background: rgba(17, 19, 25, 0.88); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.08); }
         input[type="range"] { accent-color: #FF8C00; }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0B0C10; }
         ::-webkit-scrollbar-thumb { background: #2A2E39; border-radius: 3px; }
@@ -48,7 +49,7 @@
                 <div>
                     <h1 class="font-orbitron font-black text-base sm:text-lg tracking-wider text-white flex items-center gap-2">
                         PHOENIX <span class="text-phoenix-500">PROMO STUDIO</span>
-                        <span class="text-[10px] bg-phoenix-500/20 text-phoenix-500 border border-phoenix-500/40 px-2 py-0.5 rounded font-sans font-bold">v4 AUTO-POST</span>
+                        <span class="text-[10px] bg-phoenix-500/20 text-phoenix-500 border border-phoenix-500/40 px-2 py-0.5 rounded font-sans font-bold">v4.1 AUTO-POST</span>
                     </h1>
                     <p class="text-[11px] text-gray-400 hidden sm:block">Custom Banners, Schedules & Direct Social Posting for Phoenix Force</p>
                 </div>
@@ -140,6 +141,8 @@
                             <option value="FenChris">× FenChris (Creator)</option>
                             <option value="Ghost_R4in">× Ghost_R4in (Creator)</option>
                             <option value="demon_gekkouga">× demon_gekkouga (Creator)</option>
+                            <option value="vanessamermaid">× vanessamermaid (Creator)</option>
+                            <option value="lumakiii">× lumakiii (Creator)</option>
                         </select>
                     </div>
                 </div>
@@ -190,11 +193,17 @@
             <div id="scheduleControls" class="hidden space-y-3 border-t border-gray-800/80 pt-3">
                 <div class="flex items-center justify-between">
                     <label class="text-[11px] font-bold uppercase tracking-wider text-phoenix-500">Εβδομαδιαίο Πρόγραμμα (έως 7 γραμμές)</label>
-                    <button type="button" id="addSlotBtn" class="text-[11px] bg-phoenix-500/20 hover:bg-phoenix-500/30 text-phoenix-500 border border-phoenix-500/40 px-2.5 py-1 rounded font-bold transition">+ Προσθήκη</button>
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] text-gray-300 font-semibold">
+                            <input type="checkbox" id="showDateYearToggle" class="accent-phoenix-500 rounded">
+                            <span>Έτος</span>
+                        </label>
+                        <button type="button" id="addSlotBtn" class="text-[11px] bg-phoenix-500/20 hover:bg-phoenix-500/30 text-phoenix-500 border border-phoenix-500/40 px-2.5 py-1 rounded font-bold transition">+ Προσθήκη</button>
+                    </div>
                 </div>
                 <input type="text" id="schedTitleInput" value="WEEKLY STREAM SCHEDULE" placeholder="Τίτλος Προγράμματος" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-phoenix-500">
                 <input type="text" id="schedSubtitleInput" value="PHOENIX FORCE ROSTER • ALL TIMES GREECE (EET)" placeholder="Υπότιτλος / Εβδομάδα" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-phoenix-500">
-                <div id="scheduleRowsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                <div id="scheduleRowsContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 6. Typography, Colors & Glow -->
@@ -352,8 +361,33 @@
             "CreepyPuppet_Tv": { role: "STREAMER", game: "FPS & Variety", link: "twitch.tv/creepypuppet_tv", logoPath: "logos/image_91fc7c.png" },
             "FenChris": { role: "STREAMER", game: "AION2", link: "twitch.tv/fenchris", logoPath: "logos/Fenchris.png" },
             "Ghost_R4in": { role: "STREAMER", game: "Action & Racing", link: "twitch.tv/ghost_r4in", logoPath: "logos/Ghost.png" },
-            "demon_gekkouga": { role: "STREAMER", game: "Variety & Comedy", link: "twitch.tv/demon_gekkouga", logoPath: "logos/Gekkouga.png" }
+            "demon_gekkouga": { role: "STREAMER", game: "Variety & Comedy", link: "twitch.tv/demon_gekkouga", logoPath: "logos/Gekkouga.png" },
+            "vanessamermaid": { role: "STREAMER", game: "Variety Gaming", link: "twitch.tv/vanessamermaid", logoPath: "logos/vanessamermaid.png" },
+            "lumakiii": { role: "STREAMER", game: "Variety Gaming", link: "twitch.tv/lumakiii", logoPath: "logos/lumakiii.png" }
         };
+
+        const GREEK_DAYS = ["ΚΥΡΙΑΚΗ", "ΔΕΥΤΕΡΑ", "ΤΡΙΤΗ", "ΤΕΤΑΡΤΗ", "ΠΕΜΠΤΗ", "ΠΑΡΑΣΚΕΥΗ", "ΣΑΒΒΑΤΟ"];
+
+        function getUpcomingIsoDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function getGreekDayFromIso(isoStr) {
+            if (!isoStr) return "";
+            const [y, m, d] = isoStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return GREEK_DAYS[dateObj.getDay()] || "";
+        }
+
+        function formatDisplayDate(isoStr) {
+            if (!isoStr) return "";
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const includeYear = document.getElementById('showDateYearToggle')?.checked;
+            return includeYear ? `${parts[2]}/${parts[1]}/${parts[0]}` : `${parts[2]}/${parts[1]}`;
+        }
 
         const TEMPLATES = {
             live: { badge: "LIVE NOW", title: "RANKED GRIND & CHILL", callout: "GIVEAWAYS • CUSTOM GAMES • GOOD VIBES" },
@@ -370,11 +404,16 @@
             discord: { w: 960, h: 540, label: "960 × 540 px" }
         };
 
+        const d0 = getUpcomingIsoDate(0);
+        const d2 = getUpcomingIsoDate(2);
+        const d4 = getUpcomingIsoDate(4);
+        const d5 = getUpcomingIsoDate(5);
+
         let scheduleSlots = [
-            { day: "ΔΕΥΤΕΡΑ", time: "21:00", streamer: "Kill3rGuy94", game: "League of Legends" },
-            { day: "ΤΕΤΑΡΤΗ", time: "20:30", streamer: "YipYipMan_", game: "League of Legends" },
-            { day: "ΠΑΡΑΣΚΕΥΗ", time: "22:00", streamer: "FenChris", game: "AION2" },
-            { day: "ΣΑΒΒΑΤΟ", time: "21:00", streamer: "YioGki", game: "Community Customs" }
+            { date: d0, day: getGreekDayFromIso(d0), time: "21:00", streamer: "Kill3rGuy94", game: "League of Legends" },
+            { date: d2, day: getGreekDayFromIso(d2), time: "20:30", streamer: "YipYipMan_", game: "League of Legends" },
+            { date: d4, day: getGreekDayFromIso(d4), time: "22:00", streamer: "FenChris", game: "AION2" },
+            { date: d5, day: getGreekDayFromIso(d5), time: "21:00", streamer: "YioGki", game: "Community Customs" }
         ];
 
         let studioMode = "stream";
@@ -413,10 +452,12 @@
         function loadCreatorAvatars() {
             const s1 = document.getElementById('streamerSelect').value;
             const s2 = document.getElementById('streamer2Select').value;
-            if (!customAvatar1Override) {
+            if (!customAvatar1Override && STREAMERS[s1]) {
                 tryLoadImage(STREAMERS[s1].logoPath, (img) => { avatar1Img = img; renderBanner(); });
             }
-            tryLoadImage(STREAMERS[s2].logoPath, (img) => { avatar2Img = img; renderBanner(); });
+            if (STREAMERS[s2]) {
+                tryLoadImage(STREAMERS[s2].logoPath, (img) => { avatar2Img = img; renderBanner(); });
+            }
         }
 
         function renderScheduleInputs() {
@@ -427,15 +468,33 @@
                     `<option value="${name}" ${slot.streamer === name ? 'selected' : ''}>${name}</option>`
                 ).join('');
                 const row = document.createElement('div');
-                row.className = "grid grid-cols-12 gap-1.5 bg-black/50 p-2 rounded-lg border border-gray-800 items-center";
+                row.className = "bg-black/50 p-2 rounded-lg border border-gray-800 space-y-1.5";
                 row.innerHTML = `
-                    <input type="text" value="${slot.day}" data-idx="${idx}" data-field="day" class="sched-inp col-span-3 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-bold">
-                    <input type="text" value="${slot.time}" data-idx="${idx}" data-field="time" class="sched-inp col-span-2 bg-gray-900 border border-gray-700 rounded px-1.5 py-1 text-[11px] text-phoenix-500 font-mono text-center">
-                    <select data-idx="${idx}" data-field="streamer" class="sched-inp col-span-3 bg-gray-900 border border-gray-700 rounded px-1.5 py-1 text-[11px] text-white">${options}</select>
-                    <input type="text" value="${slot.game}" data-idx="${idx}" data-field="game" class="sched-inp col-span-3 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-300">
-                    <button type="button" data-del="${idx}" class="del-slot col-span-1 text-red-400 hover:text-red-300 text-xs font-bold text-center">✕</button>
+                    <div class="grid grid-cols-12 gap-1.5 items-center">
+                        <input type="date" value="${slot.date || ''}" data-idx="${idx}" data-field="date" class="sched-date-inp col-span-5 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-phoenix-500 font-mono">
+                        <input type="text" value="${slot.day}" data-idx="${idx}" data-field="day" placeholder="Ημέρα" class="sched-inp col-span-4 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-white font-bold">
+                        <input type="text" value="${slot.time}" data-idx="${idx}" data-field="time" placeholder="Ώρα" class="sched-inp col-span-2 bg-gray-900 border border-gray-700 rounded px-1.5 py-1 text-[11px] text-phoenix-500 font-mono text-center">
+                        <button type="button" data-del="${idx}" class="del-slot col-span-1 text-red-400 hover:text-red-300 text-xs font-bold text-center">✕</button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5 items-center">
+                        <select data-idx="${idx}" data-field="streamer" class="sched-inp col-span-6 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-white">${options}</select>
+                        <input type="text" value="${slot.game}" data-idx="${idx}" data-field="game" placeholder="Παιχνίδι" class="sched-inp col-span-6 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-300">
+                    </div>
                 `;
                 container.appendChild(row);
+            });
+
+            document.querySelectorAll('.sched-date-inp').forEach(el => {
+                el.addEventListener('change', (e) => {
+                    const idx = e.target.dataset.idx;
+                    const newDate = e.target.value;
+                    scheduleSlots[idx].date = newDate;
+                    if (newDate) {
+                        scheduleSlots[idx].day = getGreekDayFromIso(newDate);
+                        renderScheduleInputs();
+                    }
+                    renderBanner();
+                });
             });
 
             document.querySelectorAll('.sched-inp').forEach(el => {
@@ -457,9 +516,18 @@
             });
         }
 
+        document.getElementById('showDateYearToggle').addEventListener('change', renderBanner);
+
         document.getElementById('addSlotBtn').addEventListener('click', () => {
             if (scheduleSlots.length < 7) {
-                scheduleSlots.push({ day: "ΚΥΡΙΑΚΗ", time: "21:00", streamer: "catgamer_tv", game: "Variety Gaming" });
+                const nextDate = getUpcomingIsoDate(scheduleSlots.length);
+                scheduleSlots.push({
+                    date: nextDate,
+                    day: getGreekDayFromIso(nextDate),
+                    time: "21:00",
+                    streamer: "catgamer_tv",
+                    game: "Variety Gaming"
+                });
                 renderScheduleInputs();
                 renderBanner();
             }
@@ -801,24 +869,30 @@
                 roundRect(ctx, cardX, ry, 10, rowH, 5);
                 ctx.fill();
 
+                // Day + Date
+                const dispDate = formatDisplayDate(slot.date);
+                const dayHeader = dispDate ? `${slot.day.toUpperCase()} • ${dispDate}` : slot.day.toUpperCase();
+
                 ctx.textAlign = "left";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = accentColor;
-                ctx.font = `900 ${isVertical ? 30 : 22}px '${fontFamily}', sans-serif`;
-                ctx.fillText(slot.day.toUpperCase(), cardX + 34, ry + rowH * 0.36);
+                ctx.font = `900 ${isVertical ? 28 : 20}px '${fontFamily}', sans-serif`;
+                ctx.fillText(dayHeader, cardX + 34, ry + rowH * 0.35);
 
                 ctx.fillStyle = "#E5E7EB";
-                ctx.font = `700 ${isVertical ? 24 : 18}px Inter, sans-serif`;
+                ctx.font = `700 ${isVertical ? 23 : 17}px Inter, sans-serif`;
                 ctx.fillText(`⏰ ${slot.time}`, cardX + 34, ry + rowH * 0.72);
 
+                // Streamer Name
                 ctx.textAlign = "center";
                 ctx.fillStyle = "#FFFFFF";
-                ctx.font = `900 ${isVertical ? 38 : 28}px '${fontFamily}', sans-serif`;
-                ctx.fillText(slot.streamer, w / 2 + 40, ry + rowH * 0.5);
+                ctx.font = `900 ${isVertical ? 36 : 27}px '${fontFamily}', sans-serif`;
+                ctx.fillText(slot.streamer, w / 2 + 55, ry + rowH * 0.5);
 
+                // Game
                 ctx.textAlign = "right";
                 ctx.fillStyle = "#9CA3AF";
-                ctx.font = `700 ${isVertical ? 24 : 19}px Inter, sans-serif`;
+                ctx.font = `700 ${isVertical ? 23 : 18}px Inter, sans-serif`;
                 ctx.fillText(`🎮 ${slot.game}`, cardX + cardW - 30, ry + rowH * 0.5);
             });
 
@@ -1060,7 +1134,11 @@
         // Caption Generator Helper
         function buildSocialCaption() {
             if (studioMode === "schedule") {
-                const lines = scheduleSlots.map(s => `📅 ${s.day} (${s.time}) ➔ ${s.streamer} [${s.game}]`).join('\n');
+                const lines = scheduleSlots.map(s => {
+                    const dt = formatDisplayDate(s.date);
+                    const datePart = dt ? ` ${dt}` : '';
+                    return `📅 ${s.day}${datePart} (${s.time}) ➔ ${s.streamer} [${s.game}]`;
+                }).join('\n');
                 return `🔥 ΕΒΔΟΜΑΔΙΑΙΟ ΠΡΟΓΡΑΜΜΑ PHOENIX FORCE 🔥\n\n${lines}\n\n💬 Discord: https://discord.gg/dVAChyHX4j\n#PhoenixForce #PHX #GreekGaming #TwitchGR`;
             } else {
                 const s1 = document.getElementById('streamerSelect').value;
@@ -1161,7 +1239,11 @@
                         : `🔴 ${isCollab ? `${s1} × ${s2}` : s1} — ${title}`;
 
                     const embedDesc = studioMode === "schedule"
-                        ? scheduleSlots.map(s => `• **${s.day}** (${s.time}) — **${s.streamer}** (*${s.game}*)`).join('\n')
+                        ? scheduleSlots.map(s => {
+                            const dt = formatDisplayDate(s.date);
+                            const datePart = dt ? ` (${dt})` : '';
+                            return `• **${s.day}${datePart}** — ${s.time} — **${s.streamer}** (*${s.game}*)`;
+                        }).join('\n')
                         : `🎮 **Game:** ${game}\n⏰ **Time:** ${time}\n📺 **Watch:** https://${link.replace(/^https?:\/\//, '')}`;
 
                     const payload = {
@@ -1230,7 +1312,6 @@
                         });
                     } catch (err) { /* User cancelled share */ }
                 } else {
-                    // Desktop fallback: download PNG & copy caption
                     const link = document.createElement('a');
                     link.download = "PhoenixForce_IG_TikTok.png";
                     link.href = canvas.toDataURL('image/png', 1.0);
